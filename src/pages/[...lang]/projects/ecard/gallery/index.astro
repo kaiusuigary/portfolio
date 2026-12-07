@@ -1,0 +1,146 @@
+---
+// CASE 28 eCard — 自分が制作したクリスマスカードだけを並べたギャラリー
+import Layout from "../../../../../layouts/Layout.astro";
+import ProjectNav from "../../../../../components/ProjectNav.astro";
+import Contact from "../../../../../components/Contact.astro";
+import { ecardCards, ecardGalleryPath } from "../../../../../data/ecardGallery.js";
+import { langParams, getLang, useT, localePath } from "../../../../../i18n.js";
+
+export function getStaticPaths() {
+  return langParams.map(({ lang }) => ({ params: { lang } }));
+}
+
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+---
+
+<Layout
+  lang={lang}
+  title={t("eCard ギャラリー — Kai Usui Portfolio", "eCard Gallery — Kai Usui Portfolio")}
+  description={t(
+    "電子グリーティングカードサービス eCard で制作した、クリスマス向けアニメーションカードのギャラリー。",
+    "A gallery of animated Christmas greeting cards I designed for the eCard service.",
+  )}
+>
+  <div style="min-height:100vh;position:relative;background:var(--page-bg);">
+    <ProjectNav lang={lang} />
+
+    <section class="section" style="padding-top:80px;padding-bottom:70px;position:relative;">
+      <div
+        class="ghost"
+        style="position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:clamp(60px,10vw,150px);z-index:0;opacity:.7;white-space:nowrap;"
+      >
+        GALLERY
+      </div>
+      <div class="wrap" style="position:relative;z-index:1;">
+        <div style="text-align:center;">
+          <div class="eyebrow" style="justify-content:center;">CASE 28</div>
+          <h1 class="disp" style="font-size:clamp(30px,4.2vw,48px);font-weight:800;color:var(--ink);">eCard Gallery</h1>
+          <p class="detail-text ec-lead">
+            {t(
+              "電子グリーティングカードサービス eCard で、私がデザイン・アニメーションを制作したクリスマスカードです。カードを選ぶとアニメーションを再生できます。",
+              "Christmas cards I designed and animated for the eCard greeting card service. Select a card to play its animation.",
+            )}
+          </p>
+          <a href={localePath(lang, "/projects/ecard/")} style="font-size:13.5px;color:var(--accent-2);display:inline-block;margin-top:14px;">
+            ← {t("CASE 28 に戻る", "Back to CASE 28")}
+          </a>
+        </div>
+
+        <ul class="ec-grid">
+          {
+            ecardCards.map((c) => (
+              <li>
+                <a href={localePath(lang, `${ecardGalleryPath}${c.id}/`)} class="ec-card">
+                  <span class="ec-thumb">
+                    <img src={c.thumb} alt={t(`クリスマスカード ${c.id}`, `Christmas card ${c.id}`)} loading="lazy" width="680" height="420" />
+                    <span class="ec-play" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+                    </span>
+                  </span>
+                  <span class="ec-no">{c.id}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <Contact lang={lang} />
+  </div>
+</Layout>
+
+<style>
+  .ec-lead {
+    max-width: 640px;
+    margin: 18px auto 0;
+    text-align: center;
+  }
+  .ec-grid {
+    list-style: none;
+    padding: 0;
+    margin: 56px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 28px;
+  }
+  .ec-card {
+    display: block;
+    color: var(--ink);
+  }
+  .ec-thumb {
+    position: relative;
+    display: block;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--shot-bg);
+    box-shadow: 0 14px 30px -14px rgba(16, 27, 52, 0.28);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .ec-thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 680 / 420;
+    object-fit: cover;
+  }
+  .ec-play {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.92);
+    color: #101b34;
+    box-shadow: 0 4px 12px rgba(16, 27, 52, 0.25);
+  }
+  .ec-card:hover .ec-thumb,
+  .ec-card:focus-visible .ec-thumb {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 36px -14px rgba(16, 27, 52, 0.36);
+  }
+  .ec-no {
+    display: block;
+    margin-top: 12px;
+    font-family: "Sora", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 900px) {
+    .ec-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 18px;
+    }
+  }
+  @media (max-width: 520px) {
+    .ec-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

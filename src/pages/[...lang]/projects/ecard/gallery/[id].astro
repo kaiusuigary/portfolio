@@ -1,0 +1,183 @@
+---
+// CASE 28 eCard — カード1枚ごとの動画ページ
+import Layout from "../../../../../layouts/Layout.astro";
+import ProjectNav from "../../../../../components/ProjectNav.astro";
+import Contact from "../../../../../components/Contact.astro";
+import { ecardCards, ecardGalleryPath } from "../../../../../data/ecardGallery.js";
+import { langParams, getLang, useT, localePath } from "../../../../../i18n.js";
+
+export function getStaticPaths() {
+  return langParams.flatMap(({ lang }) =>
+    ecardCards.map((card, i) => ({
+      params: { lang, id: card.id },
+      props: {
+        card,
+        prev: ecardCards[(i - 1 + ecardCards.length) % ecardCards.length],
+        next: ecardCards[(i + 1) % ecardCards.length],
+        index: i,
+      },
+    })),
+  );
+}
+
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+const { card, prev, next, index } = Astro.props;
+const galleryHref = localePath(lang, ecardGalleryPath);
+---
+
+<Layout
+  lang={lang}
+  title={t(`クリスマスカード ${card.id} — eCard ギャラリー`, `Christmas Card ${card.id} — eCard Gallery`)}
+  description={t(
+    `eCard のクリスマス向けアニメーションカード（${card.id}）。デザイン・アニメーション制作：Kai Usui`,
+    `Animated Christmas greeting card ${card.id} for eCard. Design and animation by Kai Usui.`,
+  )}
+>
+  <div style="min-height:100vh;position:relative;background:var(--page-bg);">
+    <ProjectNav lang={lang} />
+
+    <section class="section" style="padding-top:80px;padding-bottom:70px;position:relative;">
+      <div class="wrap" style="position:relative;z-index:1;">
+        <div style="text-align:center;">
+          <div class="eyebrow" style="justify-content:center;">eCard Gallery · {String(index + 1).padStart(2, "0")} / {ecardCards.length}</div>
+          <h1 class="disp" style="font-size:clamp(26px,3.4vw,40px);font-weight:800;color:var(--ink);">{card.id}</h1>
+          <p style="font-size:14px;color:var(--ink-soft);margin-top:8px;">{t("クリスマスカード", "Christmas Card")}</p>
+          <a href={galleryHref} style="font-size:13.5px;color:var(--accent-2);display:inline-block;margin-top:12px;">
+            ← {t("ギャラリーに戻る", "Back to gallery")}
+          </a>
+        </div>
+
+        <div class="ec-player">
+          <video
+            src={card.video}
+            poster={card.thumb}
+            width="1360"
+            height="840"
+            autoplay
+            muted
+            loop
+            playsinline
+            controls
+            preload="auto"
+            aria-label={t(`クリスマスカード ${card.id} のアニメーション`, `Animation of Christmas card ${card.id}`)}
+          ></video>
+        </div>
+        <p class="ec-note">
+          {t(
+            "※ ecard.pro で公開されていたアニメーション（横向き）を動画として収録したものです。",
+            "* Recorded from the landscape animation originally published on ecard.pro.",
+          )}
+        </p>
+
+        <nav class="ec-pager" aria-label={t("前後のカード", "Previous and next cards")}>
+          <a href={localePath(lang, `${ecardGalleryPath}${prev.id}/`)} class="ec-pager-link">
+            <img src={prev.thumb} alt="" loading="lazy" width="680" height="420" />
+            <span><small>← {t("前へ", "Prev")}</small>{prev.id}</span>
+          </a>
+          <a href={galleryHref} class="btn-ghost ec-pager-all">{t("一覧", "All cards")}</a>
+          <a href={localePath(lang, `${ecardGalleryPath}${next.id}/`)} class="ec-pager-link ec-pager-next">
+            <span><small>{t("次へ", "Next")} →</small>{next.id}</span>
+            <img src={next.thumb} alt="" loading="lazy" width="680" height="420" />
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <Contact lang={lang} />
+  </div>
+</Layout>
+
+<style>
+  .ec-player {
+    max-width: 980px;
+    margin: 44px auto 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 24px 48px -20px rgba(16, 27, 52, 0.4);
+  }
+  .ec-player video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 680 / 420;
+  }
+  .ec-note {
+    max-width: 980px;
+    margin: 12px auto 0;
+    font-size: 11.5px;
+    color: var(--ink-faint);
+  }
+  .ec-pager {
+    max-width: 980px;
+    margin: 48px auto 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+  }
+  .ec-pager-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--ink);
+    font-family: "Sora", sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .ec-pager-next {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .ec-pager-link img {
+    width: 120px;
+    height: auto;
+    aspect-ratio: 680 / 420;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+  }
+  .ec-pager-link:hover img {
+    transform: translateY(-3px);
+  }
+  .ec-pager-link span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ec-pager-link small {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-faint);
+  }
+  .ec-pager-all {
+    font-size: 13px;
+    padding: 10px 22px;
+  }
+  @media (max-width: 640px) {
+    .ec-pager {
+      grid-template-columns: 1fr 1fr;
+    }
+    .ec-pager-all {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: center;
+    }
+    .ec-pager-link {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .ec-pager-next {
+      flex-direction: column-reverse;
+      align-items: flex-end;
+    }
+    .ec-pager-link img {
+      width: 110px;
+    }
+  }
+</style>
