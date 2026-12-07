@@ -932,6 +932,24 @@ const enPath = lang === "en" ? here : other;
   </head>
   <body>
     <slot />
+    <script is:inline>
+      // THE DESIGN の文字は画像に焼き込みなので、ダークモードでは文字色を明るくした *-dark.png に差し替える
+      (function () {
+        var re = /(-thedesign\d?)(-dark)?\.png$/;
+        function apply() {
+          var suf = document.documentElement.dataset.theme === "dark" ? "-dark" : "";
+          document.querySelectorAll('img[src*="-thedesign"], a[href*="-thedesign"]').forEach(function (el) {
+            var attr = el.tagName === "IMG" ? "src" : "href";
+            var v = el.getAttribute(attr);
+            if (!v || !re.test(v)) return;
+            var next = v.replace(re, "$1" + suf + ".png");
+            if (next !== v) el.setAttribute(attr, next);
+          });
+        }
+        apply();
+        new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      })();
+    </script>
     <PageTop lang={lang} />
     <script>
       // 新しいタブで開くリンク（画像の拡大など）はクリック後にフォーカスを外す。戻ってきたときに青い枠が出ないように
